@@ -1,0 +1,35 @@
+
+name: Build KuchhNaya Chat APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q KuchhNayaChat_v1_mobile_build.zip
+          cd KuchhNayaChat_v1
+          flutter create --platforms=android .
+
+      - name: Build APK
+        working-directory: KuchhNayaChat_v1
+        run: |
+          flutter pub get
+          flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KuchhNayaChat-APK
+          path: KuchhNayaChat_v1/build/app/outputs/flutter-apk/app-debug.apk
+          
